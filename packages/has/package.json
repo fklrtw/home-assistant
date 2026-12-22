@@ -1,6 +1,6 @@
 {
   "name": "@fklrtw/has",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Headless signalized Home Assistant reactive entity graph engine",
   "author": "fklrtw",
   "homepage": "https://github.com/fklrtw/home-assistant/tree/main/packages/has#readme",
