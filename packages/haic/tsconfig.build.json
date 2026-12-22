@@ -9,5 +9,13 @@
   ],
   "exclude": [
     "src/**/*.test.ts"
+  ],
+  "references": [
+    {
+      "path": "../has/tsconfig.build.json"
+    },
+    {
+      "path": "../haui/tsconfig.build.json"
+    }
   ]
 }
