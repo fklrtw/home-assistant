@@ -1,0 +1,47 @@
+# Minimal Home Assistant script satisfying the `sendVoiceAnnouncement()` contract
+# used by `@fklrtw/has` and `@fklrtw/haic`.
+#
+# Copy-paste this into Home Assistant:
+#   Settings -> Automations & scenes -> Scripts -> Create script -> Edit in YAML
+# (or place it under `script:` in your `scripts.yaml` with your chosen slug).
+#
+# Then set `notification_script` in HAIC's Settings UI to `script.<your_slug>`.
+
+alias: Voice Announcement (HAIC)
+description: Minimal script accepting HAIC's voice announcement contract.
+mode: queued
+max: 10
+fields:
+  send_push:
+    description: Whether to send a push notification (always false from HAIC)
+    selector:
+      boolean: {}
+  send_voice_announcement:
+    description: Whether to send a voice announcement (always true from HAIC)
+    selector:
+      boolean: {}
+  voice_announcement_message:
+    description: Announcement text spoken on the target device
+    selector:
+      text: {}
+  voice_announcement_target:
+    description: Target object such as { entity_id: "assist_satellite.example" }
+    selector:
+      object: {}
+sequence:
+  - condition: template
+    value_template: >-
+      {{ (send_voice_announcement | default(false)) and
+         (voice_announcement_message | default('') | trim | length > 0) }}
+  - action: assist_satellite.announce
+    target: "{{ voice_announcement_target | default({}) }}"
+    data:
+      message: "{{ voice_announcement_message }}"
+      preannounce: true
+  # Alternative for standard `media_player.*` entities (replace `tts.piper` with your TTS entity):
+  # - action: tts.speak
+  #   target:
+  #     entity_id: tts.piper
+  #   data:
+  #     media_player_entity_id: "{{ voice_announcement_target.entity_id }}"
+  #     message: "{{ voice_announcement_message }}"

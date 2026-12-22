@@ -1,0 +1,42 @@
+{
+  "name": "@fklrtw/haic",
+  "version": "0.0.1",
+  "description": "Home Assistant indoor climate monitoring and ventilation recommendation app",
+  "private": true,
+  "author": "fklrtw",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fklrtw/home-assistant.git",
+    "directory": "packages/haic"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test --test-timeout=10000 'src/**/*.test.ts'",
+    "clean": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\"",
+    "start": "node ./dist/index.js"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@fklrtw/has": "0.0.1",
+    "@fklrtw/haui": "0.0.1",
+    "chroma-js": "3.3.0",
+    "dotenv": "18.0.10",
+    "luxon": "3.7.2",
+    "pino": "10.4.0",
+    "pino-pretty": "13.2.0"
+  },
+  "devDependencies": {
+    "@types/luxon": "3.7.6",
+    "@types/node": "26.6.12",
+    "tsx": "4.23.16",
+    "type-fest": "6.0.3",
+    "typescript": "7.0.2"
+  }
+}

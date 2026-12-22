@@ -1,0 +1,14 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/has/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/haui/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/haic/tsconfig.build.json"
+    }
+  ]
+}

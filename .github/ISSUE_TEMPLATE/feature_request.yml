@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an improvement or new feature
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Target package or app
+      options:
+        - "@fklrtw/haic (Home Assistant app)"
+        - "@fklrtw/has (library)"
+        - "@fklrtw/haui (library)"
+        - New Home Assistant app
+        - Repository / CI / Packaging
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Describe the problem or motivation for this change.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Outline how you would like this to work.

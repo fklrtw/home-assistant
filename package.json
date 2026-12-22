@@ -1,0 +1,41 @@
+{
+  "name": "@fklrtw/home-assistant",
+  "private": true,
+  "author": "fklrtw",
+  "homepage": "https://github.com/fklrtw/home-assistant#readme",
+  "bugs": {
+    "url": "https://github.com/fklrtw/home-assistant/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fklrtw/home-assistant.git"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "packageManager": "npm@12.2.3",
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck && tsc -p scripts/tsconfig.json --noEmit",
+    "test": "turbo run test && tsx --test --test-timeout=10000 'scripts/**/*.test.ts'",
+    "clean": "turbo run clean",
+    "changeset": "changeset",
+    "changeset:version": "changeset version && npm run sync-addon-version",
+    "sync-addon-version": "tsx scripts/sync-addon-version.ts",
+    "package": "tsx scripts/package-addon.ts",
+    "release:addon": "tsx scripts/release-addon.ts",
+    "start": "npm run --workspace=@fklrtw/haic start"
+  },
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@changesets/cli": "3.2.0",
+    "@types/node": "26.6.12",
+    "tsx": "4.23.16",
+    "turbo": "2.11.14",
+    "typescript": "7.0.2"
+  }
+}

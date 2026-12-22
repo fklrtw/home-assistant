@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a bug in a Home Assistant app or library package
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Affected package or app
+      options:
+        - "@fklrtw/haic (Home Assistant app)"
+        - "@fklrtw/has (library)"
+        - "@fklrtw/haui (library)"
+        - Repository / CI / Packaging
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "e.g. 0.0.1"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug, expected behavior, and actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Provide minimal steps to reproduce the issue.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Paste any relevant Home Assistant or add-on logs (remove secrets/tokens first).
+      render: text

@@ -1,0 +1,35 @@
+export {
+  buildDependencyGraphData,
+  classifyEntityRole,
+  computeTopologicalDepths,
+  DEPENDENCY_GRAPH_CATEGORIES,
+  renderDependencyGraphHtml,
+  resolveEchartsScriptPath,
+  type DependencyGraphAreaOption,
+  type DependencyGraphCategory,
+  type DependencyGraphData,
+  type DependencyGraphLink,
+  type DependencyGraphNode,
+  type DependencyGraphRenderOptions,
+  type EntityRole,
+} from './dependency-graph.js';
+export {
+  createHauiRequestHandler,
+  HTTP_HEADERS_TIMEOUT_MILLISECONDS,
+  HTTP_REQUEST_TIMEOUT_MILLISECONDS,
+  isIngressProxyAddress,
+  sendJsonResponse,
+  sendNotInitializedResponse,
+  type HauiRequestHandlerOptions,
+  type HauiRouteContext,
+} from './http-server.js';
+export {
+  normalizeIngressBasePath,
+  renderAppNavigationHtml,
+  renderFaviconLinkHtml,
+  renderSharedUiStyles,
+  renderThemeSyncScript,
+  type ActiveUiPage,
+  type ThemeSyncScriptOptions,
+  type UiNavigationItem,
+} from './ui-shell.js';

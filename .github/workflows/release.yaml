@@ -1,0 +1,135 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Version, Publish npm & Push GHCR Apps
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build workspace packages
+        run: npm run build
+
+      - name: Create Version Packages PR or Publish to npm (OIDC)
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          version: npm run changeset:version
+          publish: npx tsx scripts/publish-npm.ts && npx changeset tag
+          commit: "chore(release): version packages"
+          title: "chore(release): version packages"
+        env:
+          # Do NOT set NPM_TOKEN or NODE_AUTH_TOKEN here so npm uses OIDC Trusted Publishing.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Discover Home Assistant apps
+        id: discover
+        run: echo "apps=$(npx tsx scripts/list-addons.ts)" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        if: ${{ steps.discover.outputs.apps != '[]' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up QEMU
+        if: ${{ steps.discover.outputs.apps != '[]' }}
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        if: ${{ steps.discover.outputs.apps != '[]' }}
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push unpublished multi-arch app images to GHCR
+        if: ${{ steps.discover.outputs.apps != '[]' }}
+        env:
+          APPS_JSON: ${{ steps.discover.outputs.apps }}
+        run: |
+          node -e '
+            const {execFileSync} = require("node:child_process");
+            const apps = JSON.parse(process.env.APPS_JSON || "[]");
+            const platformByArch = {
+              amd64: "linux/amd64",
+              aarch64: "linux/arm64",
+              armv7: "linux/arm/v7",
+              armhf: "linux/arm/v6",
+              i386: "linux/386",
+            };
+
+            for (const app of apps) {
+              if (!app.image) {
+                console.log(`Skipping ${app.directoryName}: no image field declared in config.yaml.`);
+                continue;
+              }
+
+              const imageReference = `${app.image}:${app.version}`;
+              let imageExists = false;
+              try {
+                execFileSync("docker", ["manifest", "inspect", imageReference], {stdio: "ignore"});
+                imageExists = true;
+              } catch {
+                imageExists = false;
+              }
+
+              if (imageExists) {
+                console.log(`Skipping ${imageReference}: tag already exists on GHCR.`);
+                continue;
+              }
+
+              const platforms = (app.arch || [])
+                .map((architecture) => platformByArch[architecture])
+                .filter(Boolean);
+              if (platforms.length === 0) {
+                platforms.push("linux/amd64", "linux/arm64");
+              }
+
+              console.log(`Building and pushing ${imageReference} for ${platforms.join(",")}...`);
+              execFileSync(
+                "docker",
+                [
+                  "buildx",
+                  "build",
+                  "--platform",
+                  platforms.join(","),
+                  "--file",
+                  app.dockerfilePath,
+                  "--tag",
+                  imageReference,
+                  "--push",
+                  ".",
+                ],
+                {stdio: "inherit"},
+              );
+            }
+          '

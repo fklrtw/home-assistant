@@ -1,0 +1,17 @@
+.env
+.env.*
+.git
+.idea
+.turbo
+config.json
+data
+dist
+packages/*/dist
+node_modules
+packages/*/node_modules
+*.tsbuildinfo
+packages/*/*.tsbuildinfo
+documentation.pdf
+documentation.typ
+*.log
+*.zip

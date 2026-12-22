@@ -1,0 +1,111 @@
+name: "@fklrtw/haic"
+description: "An app to monitor ventilation necessity and give feedback."
+version: "0.0.1"
+slug: "fklrtw_haic"
+url: "https://github.com/fklrtw/home-assistant/tree/main/packages/haic"
+image: "ghcr.io/fklrtw/haic"
+init: false
+homeassistant_api: true
+ingress: true
+ingress_port: 8080
+panel_icon: "mdi:air-filter"
+panel_title: "HAIC"
+watchdog: "http://[HOST]:[PORT:8080]/health"
+arch:
+  - aarch64
+  - amd64
+
+options:
+  # sensors
+  outdoor_temperature_sensor: null
+  outdoor_relative_humidity_sensor: null
+  weather_sensor: null
+  outdoor_air_quality_index_sensor: null
+  next_alarm_sensor: null
+
+  # thermal parameters
+  indoor_target_temperature: 19 # °C
+  thermal_resistance: 0.13      # m²K/W   - aka R_si
+  thermal_transmittance: 2      # W/(m²K) - aka U
+
+  # thresholds
+  carbon_dioxide_problem_threshold: 750
+  carbon_dioxide_critical_threshold: 2000
+  relative_humidity_problem_threshold: 60
+  relative_humidity_critical_threshold: 75
+  minimum_ventilation_duration: 5
+  ventilation_recency_inhibition_hours: 6
+  ventilation_enforcement_hours: 24
+
+  # rooms
+  exclude_rooms: [ ]
+  rooms_unaffected_by_bad_weather: [ ]
+  room_overrides: [ ]
+
+  # notifications
+  notification_script: null
+  notification_schedule: null
+  notification_cooldown: 15
+  announcement_triggers:
+    - id: ventilation_necessity_alert
+      operator: equal_or_greater_than
+      threshold: 0.75
+      debounce_seconds: 300
+      message: "Bitte unbedingt lüften"
+    - id: ventilation_necessity_warning
+      operator: equal_or_greater_than
+      threshold: 0.5
+      debounce_seconds: 60
+      message: "Bitte lüften."
+    - id: close_window_warning
+      operator: equal_or_lower_than
+      threshold: -0.5
+      debounce_seconds: 30
+      message: "Bitte Fenster schließen!"
+    - id: close_window_alert
+      operator: equal_or_lower_than
+      threshold: -0.75
+      debounce_seconds: 60
+      message: "Bitte unbedingt Fenster schließen!"
+
+  api_minimum_queue_delay: 500
+
+schema:
+  outdoor_temperature_sensor: match(^sensor\..*)
+  outdoor_relative_humidity_sensor: match(^sensor\..*)
+  weather_sensor: match(^weather\..*)?
+  outdoor_air_quality_index_sensor: match(^sensor\..*)?
+  next_alarm_sensor: match(^sensor\..*)?
+
+  indoor_target_temperature: "int(0,50)"
+  thermal_resistance: "float(0,1)"
+  thermal_transmittance: "float(0,5)"
+
+  carbon_dioxide_problem_threshold: "int(500,1000)"
+  carbon_dioxide_critical_threshold: "int(1000,2000)"
+  relative_humidity_problem_threshold: "int(50,70)"
+  relative_humidity_critical_threshold: "int(70,90)"
+  minimum_ventilation_duration: "int(1,60)"
+  ventilation_recency_inhibition_hours: "int(0,24)"
+  ventilation_enforcement_hours: "int(1,168)"
+
+  exclude_rooms:
+    - str
+  rooms_unaffected_by_bad_weather:
+    - str
+  room_overrides:
+    - id: str
+      thermal_transmittance: "float(0,5)?"
+      indoor_target_temperature: "int(0,50)?"
+
+  notification_script: match(^script\..*)?
+  notification_schedule: match(^schedule\..*)?
+  notification_cooldown: "int(0,1440)"
+  announcement_triggers:
+    - id: match(^[a-z0-9][a-z0-9_]*$)
+      operator: list(equal_or_greater_than|equal_or_lower_than)
+      threshold: "float(-1,1)"
+      debounce_seconds: "int(0,3600)"
+      message: str
+
+  api_minimum_queue_delay: "int(0,5000)"

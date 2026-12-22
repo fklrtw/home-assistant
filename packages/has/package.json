@@ -1,0 +1,59 @@
+{
+  "name": "@fklrtw/has",
+  "version": "0.0.1",
+  "description": "Headless signalized Home Assistant reactive entity graph engine",
+  "author": "fklrtw",
+  "homepage": "https://github.com/fklrtw/home-assistant/tree/main/packages/has#readme",
+  "bugs": {
+    "url": "https://github.com/fklrtw/home-assistant/issues"
+  },
+  "keywords": [
+    "home-assistant",
+    "signals",
+    "reactive",
+    "typescript",
+    "smart-home"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fklrtw/home-assistant.git",
+    "directory": "packages/has"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.tsbuildinfo"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test --test-timeout=10000 'src/**/*.test.ts'",
+    "clean": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\""
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "home-assistant-js-websocket": "9.10.0",
+    "luxon": "3.7.2",
+    "pino": "10.4.0"
+  },
+  "devDependencies": {
+    "@types/luxon": "3.7.6",
+    "@types/node": "26.6.12",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2"
+  }
+}

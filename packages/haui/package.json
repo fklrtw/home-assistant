@@ -1,0 +1,58 @@
+{
+  "name": "@fklrtw/haui",
+  "version": "0.0.1",
+  "description": "Shared ingress-safe Home Assistant UI shell and ECharts dependency graph inspector",
+  "author": "fklrtw",
+  "homepage": "https://github.com/fklrtw/home-assistant/tree/main/packages/haui#readme",
+  "bugs": {
+    "url": "https://github.com/fklrtw/home-assistant/issues"
+  },
+  "keywords": [
+    "home-assistant",
+    "ingress",
+    "ui",
+    "echarts",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fklrtw/home-assistant.git",
+    "directory": "packages/haui"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.tsbuildinfo"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test --test-timeout=10000 'src/**/*.test.ts'",
+    "clean": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\""
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@fklrtw/has": "0.0.1",
+    "echarts": "6.1.0",
+    "pino": "10.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2"
+  }
+}

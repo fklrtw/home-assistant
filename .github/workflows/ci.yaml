@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Typecheck, Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check workspace packages and scripts
+        run: npm run typecheck
+
+      - name: Build workspace packages
+        run: npm run build
+
+      - name: Run unit tests
+        run: npm test
+
+  discover-apps:
+    name: Discover Home Assistant Apps
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.discover.outputs.apps }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: List Home Assistant apps
+        id: discover
+        run: echo "apps=$(npx tsx scripts/list-addons.ts)" >> "$GITHUB_OUTPUT"
+
+  docker-build:
+    name: Docker Build (${{ matrix.app.directoryName }})
+    runs-on: ubuntu-latest
+    needs: [validate, discover-apps]
+    if: ${{ needs.discover-apps.outputs.apps != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.discover-apps.outputs.apps) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Smoke-build Docker image from repository root
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.app.dockerfilePath }}
+          push: false
+          tags: ${{ matrix.app.slug }}:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

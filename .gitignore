@@ -1,0 +1,18 @@
+# IDE config
+.idea
+
+# example data
+data
+
+# build output
+dist
+*.tsbuildinfo
+.turbo
+*.zip
+
+# dependencies
+node_modules
+
+# config
+.env
+/config.json

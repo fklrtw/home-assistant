@@ -1,0 +1,77 @@
+configuration:
+  indoor_target_temperature:
+    name: Indoor target temperature in °C
+
+  outdoor_temperature_sensor:
+    name: Outdoor temperature sensor
+    description: Sensor to get the outdoor temperature from - can be a "virtual" sensor from a weather integration.
+
+  outdoor_relative_humidity_sensor:
+    name: Outdoor relative humidity sensor
+    description: Sensor to get the outdoor relative humidity from - can be a "virtual" sensor from a weather integration.
+
+  weather_sensor:
+    name: Weather sensor (optional)
+    description: Sensor to get the current weather from.
+
+  outdoor_air_quality_index_sensor:
+    name: Outdoor air quality index sensor (optional)
+    description: Sensor to get the current air quality index from.
+
+  next_alarm_sensor:
+    name: Next alarm sensor (optional)
+    description: Timestamp sensor providing the next wake-up alarm time, used to preheat rooms before waking up.
+
+  thermal_resistance:
+    name: Thermal resistance of the outside walls of your flat/house/... in m²K/W.
+
+  thermal_transmittance:
+    name: Thermal transmittance of the outside walls of your flat/house/... in W/(m²K).
+
+  carbon_dioxide_problem_threshold:
+    name: Carbon dioxide problem threshold in ppm
+
+  carbon_dioxide_critical_threshold:
+    name: Carbon dioxide critical threshold in ppm
+
+  relative_humidity_problem_threshold:
+    name: Relative humidity problem threshold in %
+
+  relative_humidity_critical_threshold:
+    name: Relative humidity critical threshold in %
+
+  exclude_rooms:
+    name: List of rooms (areas) to exclude
+
+  rooms_unaffected_by_bad_weather:
+    name: List of rooms (areas) unaffected by bad weather
+
+  room_overrides:
+    name: Per-room parameter overrides
+    description: >-
+      Optional per-area overrides for exterior wall thermal transmittance (U-value) and indoor
+      target temperature.
+
+  notification_script:
+    name: Notification script (optional)
+    description: >-
+      Home Assistant script entity called for voice announcements. Leave empty to disable voice
+      announcements. Your script must accept the fields: send_push (boolean),
+      send_voice_announcement (boolean), voice_announcement_message (text), and
+      voice_announcement_target (object).
+
+  notification_schedule:
+    name: Notification schedule (optional)
+    description: >-
+      Home Assistant schedule during which notification lights are allowed to turn on. Outside
+      active schedule periods, notification lights are turned off. Leave empty to allow
+      notification lights at all times.
+
+  notification_cooldown:
+    name: Notification cooldown in minutes
+    description: >-
+      Minimum number of minutes between two voice announcements in the same room. Set to 0 to
+      disable cooldown.
+
+  api_minimum_queue_delay:
+    name: Minimum delay to wait between API requests
