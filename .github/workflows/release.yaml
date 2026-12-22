@@ -65,7 +65,7 @@ jobs:
 
       - name: Set up QEMU
         if: ${{ steps.discover.outputs.apps != '[]' }}
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
         if: ${{ steps.discover.outputs.apps != '[]' }}
