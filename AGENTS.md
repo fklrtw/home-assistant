@@ -57,3 +57,7 @@ This is an **`npm workspaces`** monorepo orchestrated with **Turborepo** and **C
 7. **No Half Measures**:
    - Finish every task thoroughly: fix root causes and any clearly spotted bugs instead of documenting or deferring them for later.
    - Do not leave workarounds, partial cleanups, missing docs, missing tests, or unverified changes behind.
+
+8. **Commit Messages & Attribution**:
+   - Always generate properly formatted Conventional Commit messages (`<type>(<scope>): <summary>`) with a concise explanatory body when helpful.
+   - Always include the trailer `Co-authored-by: Antigravity <noreply@google.com>` to clearly attribute AI assistance.
