@@ -43,12 +43,10 @@ npm test
 
 ## Releasing
 
-1. Add a changeset describing the change:
-   ```bash
-   npm run changeset
-   ```
-2. Push to `main`. The **Release** GitHub Actions workflow opens/updates a **"Version Packages"** pull request that bumps versions, updates changelogs, and syncs `packages/*/config.yaml`.
-3. Merging that pull request publishes updated library packages to npm via **OIDC Trusted Publishing** (`--provenance`, no stored npm token) and builds/pushes missing multi-arch app images to `ghcr.io/fklrtw/<app>:<version>`.
+Versioning is automated with **`release-please`** using Conventional Commits (`fix:` → patch, `feat:` → minor, `feat!:` / `BREAKING CHANGE:` → major):
+
+1. Push Conventional Commits to `main`. The **Release** GitHub Actions workflow opens or updates a rolling **Release PR** that independently bumps affected packages, updates `CHANGELOG.md` files, updates internal workspace dependencies (`node-workspace` plugin), and syncs `packages/haic/config.yaml`.
+2. Merging that Release PR creates the GitHub release/tags, publishes unpublished library packages (`@fklrtw/has`, `@fklrtw/haui`) to npm via **OIDC Trusted Publishing** (`--provenance`, no stored npm token), and builds/pushes missing multi-arch app images to `ghcr.io/fklrtw/<app>:<version>`.
 
 ## Attribution
 

@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   release:
-    name: Version, Publish npm & Push GHCR Apps
+    name: Release Please, Publish npm & Push GHCR Apps
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -21,12 +21,22 @@ jobs:
       packages: write
 
     steps:
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
       - name: Checkout repository
+        if: ${{ steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch' }}
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
+        if: ${{ steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch' }}
         uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -34,29 +44,24 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
+        if: ${{ steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch' }}
         run: npm ci
 
       - name: Build workspace packages
+        if: ${{ steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch' }}
         run: npm run build
 
-      - name: Create Version Packages PR or Publish to npm (OIDC)
-        id: changesets
-        uses: changesets/action@v1
-        with:
-          version: npm run changeset:version
-          publish: npx tsx scripts/publish-npm.ts && npx changeset tag
-          commit: "chore(release): version packages"
-          title: "chore(release): version packages"
-        env:
-          # Do NOT set NPM_TOKEN or NODE_AUTH_TOKEN here so npm uses OIDC Trusted Publishing.
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish unpublished packages to npm (OIDC)
+        if: ${{ steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch' }}
+        run: npx tsx scripts/publish-npm.ts
 
       - name: Discover Home Assistant apps
+        if: ${{ steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch' }}
         id: discover
         run: echo "apps=$(npx tsx scripts/list-addons.ts)" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GitHub Container Registry
-        if: ${{ steps.discover.outputs.apps != '[]' }}
+        if: ${{ (steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch') && steps.discover.outputs.apps != '[]' }}
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -64,15 +69,15 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up QEMU
-        if: ${{ steps.discover.outputs.apps != '[]' }}
+        if: ${{ (steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch') && steps.discover.outputs.apps != '[]' }}
         uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
-        if: ${{ steps.discover.outputs.apps != '[]' }}
+        if: ${{ (steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch') && steps.discover.outputs.apps != '[]' }}
         uses: docker/setup-buildx-action@v4
 
       - name: Build and push unpublished multi-arch app images to GHCR
-        if: ${{ steps.discover.outputs.apps != '[]' }}
+        if: ${{ (steps.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch') && steps.discover.outputs.apps != '[]' }}
         env:
           APPS_JSON: ${{ steps.discover.outputs.apps }}
         run: |

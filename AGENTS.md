@@ -4,7 +4,7 @@ Read [`ARCHITECTURE.md`](ARCHITECTURE.md) before designing or implementing chang
 
 ## Monorepo Layout & Package Boundaries
 
-This is an **`npm workspaces`** monorepo orchestrated with **Turborepo** and **Changesets**:
+This is an **`npm workspaces`** monorepo orchestrated with **Turborepo** and **release-please**:
 
 - [`packages/has/`](packages/has/) (`@fklrtw/has`, publishable) — headless signalized Home Assistant engine, generic `Home`/`Area`/`EntityIndex`/`defineHomeFeature()` host lifecycle, signal API, and generic HA presets.
 - [`packages/haui/`](packages/haui/) (`@fklrtw/haui`, publishable) — shared ingress-safe UI shell and Apache ECharts dependency graph inspector.
@@ -21,7 +21,7 @@ This is an **`npm workspaces`** monorepo orchestrated with **Turborepo** and **C
 - **Type-check all packages & scripts**: `npm run typecheck` (`turbo run typecheck && tsc -p scripts/tsconfig.json --noEmit`)
 - **Run all tests**: `npm test` (`turbo run test && tsx --test 'scripts/**/*.test.ts'`)
 - **Clean build outputs**: `npm run clean`
-- **Changesets**: `npm run changeset` / `npm run changeset:version`
+- **Release automation**: Google `release-please` ([`release-please-config.json`](release-please-config.json), [`.release-please-manifest.json`](.release-please-manifest.json)) derives independent semver bumps from Conventional Commits
 - **Add-on packaging**: `npm run sync-addon-version` / `npm run package` / `npm run release:addon`
 - **Local Docker build**: `docker build -f packages/haic/Dockerfile .`
 

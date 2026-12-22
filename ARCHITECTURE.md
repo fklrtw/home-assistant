@@ -16,7 +16,7 @@ The building-physics formulas and ventilation necessity mathematical model are d
 
 ### Three-Package Monorepo Layout
 
-The repository is organized as an **`npm workspaces`** monorepo ([`package.json`](package.json)) with TypeScript project references ([`tsconfig.base.json`](tsconfig.base.json), root solution [`tsconfig.json`](tsconfig.json)), **Turborepo** ([`turbo.json`](turbo.json)), and **Changesets** ([`.changeset/config.json`](.changeset/config.json)):
+The repository is organized as an **`npm workspaces`** monorepo ([`package.json`](package.json)) with TypeScript project references ([`tsconfig.base.json`](tsconfig.base.json), root solution [`tsconfig.json`](tsconfig.json)), **Turborepo** ([`turbo.json`](turbo.json)), and **release-please** ([`release-please-config.json`](release-please-config.json), [`.release-please-manifest.json`](.release-please-manifest.json)):
 
 | Package | Directory | Publishable | Responsibility |
 | --- | --- | --- | --- |
@@ -38,14 +38,12 @@ The repository is organized as an **`npm workspaces`** monorepo ([`package.json`
   - Strict compiler flags are enabled: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `verbatimModuleSyntax`, `isolatedModules`, and `noUncheckedSideEffectImports`.
   - All relative imports must use `.js` extensions, and type-only imports must use `import type`.
   - Run `npx tsc -b` to compile all three packages in topological order (`packages/has` → `packages/haui` → `packages/haic`).
-- **Turborepo & Changesets**:
+- **Turborepo & release-please**:
   - `turbo.json` defines `build` (`dependsOn: ["^build"]`, `outputs: ["dist/**"]`), `typecheck` (`dependsOn: ["^build"]`), `test` (`dependsOn: ["^build"]`), and `clean`.
   - Root scripts:
     - `npm run build` — `turbo run build`
     - `npm run typecheck` — `turbo run typecheck && tsc -p scripts/tsconfig.json --noEmit`
     - `npm test` — `turbo run test && tsx --test 'scripts/**/*.test.ts'`
-    - `npm run changeset` — create a changeset for independent versioning of `@fklrtw/has` and `@fklrtw/haui`
-    - `npm run changeset:version` — `changeset version && npm run sync-addon-version`
     - `npm run sync-addon-version` — syncs `package.json` versions into `config.yaml` for all discovered add-ons (or a single add-on with `-- --app <name>`)
     - `npm run package` — assembles the multi-package Home Assistant add-on ZIP via `scripts/package-addon.ts` (supports `-- --app <name>`, `--output <path>`, and `--all`)
     - `npm run release:addon` — runs `scripts/release-addon.ts` to sync version(s) and build ZIP archive(s) (supports `-- --app <name>`, `--output <path>`, and `--all`)
@@ -91,7 +89,7 @@ The repository is organized as an **`npm workspaces`** monorepo ([`package.json`
 - [`repository.yaml`](repository.yaml) at the repository root registers **`fklrtw's Home Assistant`** (`https://github.com/fklrtw/home-assistant`) with Home Assistant Supervisor, which discovers apps recursively via `packages/*/config.yaml`.
 - [`packages/haic/config.yaml`](packages/haic/config.yaml) declares `image: "ghcr.io/fklrtw/haic"` (multi-arch OCI manifest list without `{arch}` or tag) so Supervisor pulls `ghcr.io/fklrtw/haic:<version>` for the host architecture (`amd64` / `aarch64`) instead of building from source on the HA device.
 - [`.github/workflows/ci.yaml`](.github/workflows/ci.yaml) runs `npm run typecheck`, `npm run build`, `npm test`, and a Docker build smoke check across all apps returned by [`scripts/list-addons.ts`](scripts/list-addons.ts) on PRs and pushes to `main`.
-- [`.github/workflows/release.yaml`](.github/workflows/release.yaml) runs `changesets/action` on `main` to maintain a **"Version Packages"** PR (`npm run changeset:version`). [`.changeset/config.json`](.changeset/config.json) sets `privatePackages: { "version": true, "tag": true }` so private Home Assistant apps are versioned and tagged by Changesets v3 without being published to npm. Once merged, [`scripts/publish-npm.ts`](scripts/publish-npm.ts) publishes unpublished non-private packages in topological order using **npm OIDC Trusted Publishing** (`id-token: write`, `--provenance --access public`, no stored npm token), and Buildx + QEMU pushes missing multi-arch `ghcr.io/<owner>/<app>:<version>` images from repository root context.
+- [`.github/workflows/release.yaml`](.github/workflows/release.yaml) runs `googleapis/release-please-action@v4` on `main` using [`release-please-config.json`](release-please-config.json) and [`.release-please-manifest.json`](.release-please-manifest.json) to derive independent per-package semver bumps from Conventional Commits, maintain the rolling Release PR, update internal workspace dependencies via the `node-workspace` plugin, and bump `packages/haic/config.yaml` via `extra-files` (`yaml` + `jsonpath: "$.version"`). When a Release PR is merged (or on `workflow_dispatch`), [`scripts/publish-npm.ts`](scripts/publish-npm.ts) publishes unpublished non-private packages in topological order using **npm OIDC Trusted Publishing** (`id-token: write`, `--provenance --access public`, no stored npm token), and Buildx + QEMU pushes missing multi-arch `ghcr.io/<owner>/<app>:<version>` images from repository root context.
 
 ### Serialized & Rate-Limited API Layer
 
