@@ -1,6 +1,6 @@
 {
   "name": "@fklrtw/haic",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Home Assistant indoor climate monitoring and ventilation recommendation app",
   "private": true,
   "author": "fklrtw",
@@ -25,7 +25,7 @@
   "type": "module",
   "dependencies": {
     "@fklrtw/has": "0.0.2",
-    "@fklrtw/haui": "0.0.2",
+    "@fklrtw/haui": "0.0.3",
     "chroma-js": "3.3.0",
     "dotenv": "18.0.10",
     "luxon": "3.7.2",
