@@ -1,6 +1,6 @@
 {
   "name": "@fklrtw/haui",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Shared ingress-safe Home Assistant UI shell and ECharts dependency graph inspector",
   "author": "fklrtw",
   "homepage": "https://github.com/fklrtw/home-assistant/tree/main/packages/haui#readme",
