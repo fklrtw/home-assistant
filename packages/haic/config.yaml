@@ -1,6 +1,6 @@
 name: "@fklrtw/haic"
 description: "An app to monitor ventilation necessity and give feedback."
-version: "0.0.1"
+version: "0.0.1" # x-release-please-version
 slug: "fklrtw_haic"
 url: "https://github.com/fklrtw/home-assistant/tree/main/packages/haic"
 image: "ghcr.io/fklrtw/haic"
