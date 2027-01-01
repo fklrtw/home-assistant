@@ -38,9 +38,11 @@ export function renderFaviconLinkHtml(ingressBasePath = ''): string {
 /**
  * Normalize the `X-Ingress-Path` header injected by Home Assistant Supervisor Ingress.
  *
- * Strips trailing slashes and ensures a leading slash when non-empty so frontend
- * `<a href>`, `<script src>`, and `fetch(...)` URLs resolve identically under both
- * Ingress (`/api/hassio_ingress/<token>/...`) and direct local development (`/...`).
+ * Strips trailing slashes in linear time without regular expressions (avoiding
+ * polynomial ReDoS on uncontrolled header input) and ensures a leading slash
+ * when non-empty so frontend `<a href>`, `<script src>`, and `fetch(...)` URLs
+ * resolve identically under both Ingress (`/api/hassio_ingress/<token>/...`) and
+ * direct local development (`/...`).
  *
  * @param rawHeader - Raw `x-ingress-path` header value from the incoming HTTP request.
  * @returns Normalized base path (e.g. `'/api/hassio_ingress/abc123'`) or `''`.
@@ -52,9 +54,18 @@ export function normalizeIngressBasePath(rawHeader: string | string[] | undefine
     return '';
   }
 
-  const trimmedPath = headerValue.trim().replace(/\/+$/, '');
+  const whitespaceTrimmedPath = headerValue.trim();
+  let trimmedEndIndex = whitespaceTrimmedPath.length;
 
-  if (trimmedPath.length === 0 || trimmedPath === '/') {
+  // Strip trailing slashes with a linear backward scan instead of `/\/+$/` to avoid
+  // polynomial ReDoS (CWE-1333) on uncontrolled `X-Ingress-Path` header values.
+  while (trimmedEndIndex > 0 && whitespaceTrimmedPath[trimmedEndIndex - 1] === '/') {
+    trimmedEndIndex -= 1;
+  }
+
+  const trimmedPath = whitespaceTrimmedPath.slice(0, trimmedEndIndex);
+
+  if (trimmedPath.length === 0) {
     return '';
   }
 

@@ -15,11 +15,20 @@ describe('ui-shell helpers', () => {
     assert.equal(normalizeIngressBasePath('/'), '');
     assert.equal(normalizeIngressBasePath('  ///  '), '');
     assert.equal(normalizeIngressBasePath('/api/hassio_ingress/token_value/'), '/api/hassio_ingress/token_value');
+    assert.equal(normalizeIngressBasePath('/api/hassio_ingress/token_value///'), '/api/hassio_ingress/token_value');
     assert.equal(normalizeIngressBasePath('api/hassio_ingress/token_value/'), '/api/hassio_ingress/token_value');
     assert.equal(
       normalizeIngressBasePath(['/api/hassio_ingress/first_token/', '/api/hassio_ingress/second_token']),
       '/api/hassio_ingress/first_token',
     );
+  });
+
+  it('normalizes long repeated-slash X-Ingress-Path headers in linear time', () => {
+    const repeatedLeadingSlashes = `${'/'.repeat(50_000)}segment`;
+    const repeatedTrailingSlashes = `/segment${'/'.repeat(50_000)}`;
+
+    assert.equal(normalizeIngressBasePath(repeatedLeadingSlashes), repeatedLeadingSlashes);
+    assert.equal(normalizeIngressBasePath(repeatedTrailingSlashes), '/segment');
   });
 
   it('renders favicon link tags with optional Ingress prefix', () => {
