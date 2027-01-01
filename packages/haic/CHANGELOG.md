@@ -1,5 +1,14 @@
 # @fklrtw/haic
 
+## [0.0.3](https://github.com/fklrtw/home-assistant/compare/haic-v0.0.2...haic-v0.0.3) (2027-01-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @fklrtw/haui bumped from 0.0.3 to 0.0.4
+
 ## [0.0.2](https://github.com/fklrtw/home-assistant/compare/haic-v0.0.1...haic-v0.0.2) (2026-12-22)
 
 

@@ -1,5 +1,12 @@
 # @fklrtw/haui
 
+## [0.0.4](https://github.com/fklrtw/home-assistant/compare/haui-v0.0.3...haui-v0.0.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **haui:** avoid ReDoS in normalizeIngressBasePath ([74fb8c7](https://github.com/fklrtw/home-assistant/commit/74fb8c771b1a17c010f7b9c6e164710ce42a9f18))
+
 ## [0.0.3](https://github.com/fklrtw/home-assistant/compare/haui-v0.0.2...haui-v0.0.3) (2026-12-22)
 
 
