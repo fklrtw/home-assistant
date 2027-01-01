@@ -2,6 +2,37 @@ import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 import {renderInsightsPageHtml} from './insights-page.js';
 
+/**
+ * Extract the bodies of all inline `<script>...</script>` elements from a
+ * rendered HTML string using literal substring scanning instead of an HTML
+ * regular expression, ignoring external `<script src="...">` tags.
+ *
+ * @param html - Rendered HTML document to inspect.
+ * @returns Array of inline script bodies in document order.
+ */
+function extractInlineScripts(html: string): string[] {
+  const openingTag = '<script>';
+  const closingTag = '</script>';
+  const inlineScripts: string[] = [];
+  let searchOffset = 0;
+
+  while (searchOffset < html.length) {
+    const openingTagIndex = html.indexOf(openingTag, searchOffset);
+    if (openingTagIndex === -1) {
+      break;
+    }
+
+    const bodyStartIndex = openingTagIndex + openingTag.length;
+    const closingTagIndex = html.indexOf(closingTag, bodyStartIndex);
+    assert.notEqual(closingTagIndex, -1, 'Expected matching </script> closing tag');
+
+    inlineScripts.push(html.slice(bodyStartIndex, closingTagIndex));
+    searchOffset = closingTagIndex + closingTag.length;
+  }
+
+  return inlineScripts;
+}
+
 describe('insights-page', () => {
   it('renders all 10 chart containers, shared navigation, and root-relative URLs by default', () => {
     const html = renderInsightsPageHtml();
@@ -64,10 +95,10 @@ describe('insights-page', () => {
     assert.ok(html.includes(`src="${ingressBasePath}/registry/dependency-graph/echarts.min.js"`));
     assert.ok(html.includes(`const INGRESS_BASE_PATH = "${ingressBasePath}";`));
 
-    const inlineScriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-    assert.ok(inlineScriptMatches.length >= 2);
-    for (const scriptMatch of inlineScriptMatches) {
-      assert.doesNotThrow(() => new Function(scriptMatch[1] ?? ''));
+    const inlineScripts = extractInlineScripts(html);
+    assert.ok(inlineScripts.length >= 2);
+    for (const inlineScriptBody of inlineScripts) {
+      assert.doesNotThrow(() => new Function(inlineScriptBody));
     }
   });
 });
