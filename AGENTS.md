@@ -60,4 +60,5 @@ This is an **`npm workspaces`** monorepo orchestrated with **Turborepo** and **r
 
 8. **Commit Messages & Attribution**:
    - Always generate properly formatted Conventional Commit messages (`<type>(<scope>): <summary>`) with a concise explanatory body when helpful.
+   - Respect Git commit message line-width conventions: keep the subject line concise (target ≤ 50 characters, hard limit 72 characters), wrap body lines at 72 characters, and separate the subject, body, and trailers with blank lines.
    - Always include the trailer `Co-authored-by: Antigravity <noreply@google.com>` to clearly attribute AI assistance.
